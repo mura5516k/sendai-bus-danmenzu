@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仙台断面図 — Sendai Bus in Cross-Section</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<div id="map"></div>
+
+<div id="title">
+  <h1>仙台断面図 <span>— Sendai Bus in Cross-Section</span></h1>
+  <p>旭ケ丘駅起点 仙台市営バス</p>
+</div>
+
+<div id="side-controls">
+  <button id="btn-3d" class="side-btn active" title="3D表示切替"><span class="ic">◆</span>3D</button>
+  <button id="btn-north" class="side-btn" title="北向きにリセット"><span class="ic">◎</span>北</button>
+  <button id="btn-home" class="side-btn" title="旭ケ丘駅に戻る"><span class="ic">⌂</span>駅</button>
+</div>
+
+<div id="profile-panel" class="hidden">
+  <div id="profile-head">
+    <span id="profile-title">断面図</span>
+    <span id="profile-hint">グラフ上をなぞると地図上に位置が表示されます</span>
+    <button id="profile-close">×</button>
+  </div>
+  <div id="profile-svg-wrap"></div>
+</div>
+
+<div id="bottom-bar">
+  <div id="mode-btns">
+    <button id="btn-run" class="mode-btn"><span class="mic">🚌</span>走行</button>
+    <button id="btn-profile" class="mode-btn"><span class="mic">📈</span>断面図</button>
+    <button id="btn-labels" class="mode-btn active"><span class="mic">🏷</span>停留所名</button>
+    <button id="btn-info" class="mode-btn"><span class="mic">ⓘ</span>情報</button>
+  </div>
+  <div id="badges"></div>
+  <p id="note">※経路・標高は概略・推定した値を含みます</p>
+</div>
+
+<div id="info-modal" class="hidden">
+  <div id="info-box">
+    <h2>仙台断面図について</h2>
+    <p>地下鉄南北線 旭ケ丘駅を発着する仙台市営バス13系統を、地形の起伏とともに3Dで可視化したものです。「断面図」ボタンで各系統の標高プロファイル(縦断面)を表示できます。</p>
+    <ul>
+      <li>系統・停留所データ: <a href="https://ckan.odpt.org/dataset/sendai_municipal_bus_realtime_information" target="_blank">仙台市交通局 GTFS-JP</a> (CC BY 4.0)</li>
+      <li>経路形状: OSRM / © OpenStreetMap contributors</li>
+      <li>標高: 国土地理院 標高タイル(DEM10B) / 地形: AWS Terrain Tiles</li>
+      <li>地図: © <a href="https://carto.com/" target="_blank">CARTO</a> © OpenStreetMap contributors</li>
+    </ul>
+    <p class="small">経路形状は道路ネットワークからの推定であり、実際の運行経路と異なる場合があります。</p>
+    <button id="info-close">閉じる</button>
+  </div>
+</div>
+
+<script>
+// 非表示タブ(プレビュー等)ではrequestAnimationFrameが発火せず地図が描画されないため、
+// hidden時のみsetTimeoutで代替する
+(function () {
+  const nativeRaf = window.requestAnimationFrame.bind(window);
+  const nativeCancel = window.cancelAnimationFrame.bind(window);
+  window.requestAnimationFrame = cb =>
+    document.hidden ? setTimeout(() => cb(performance.now()), 33) : nativeRaf(cb);
+  window.cancelAnimationFrame = id => { nativeCancel(id); clearTimeout(id); };
+})();
+</script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
